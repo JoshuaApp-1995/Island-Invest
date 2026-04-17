@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  SELLER
+  INVESTOR
+  ADMIN
+}
+
+enum Plan {
+  FREE
+  PRO
+  PREMIUM
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password_hash  String
+  name      String
+  role      Role      @default(USER)
+  plan      Plan      @default(FREE)
+  properties    Property[]
+  investments   Investment[]
+  bookings      Booking[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Property {
+  id          String      @id @default(uuid())
+  title       String
+  description String
+  type        String      @default("house") // land, house, rental
+  price       Decimal
+  location    String
+  images      Json
+  contactWhatsApp String?
+  isFeatured  Boolean     @default(false)
+  views       Int         @default(0)
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  investments Investment[]
+  bookings    Booking[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Investment {
+  id        String   @id @default(uuid())
+  amount    Decimal
+  equity    Float    // Percentage of ownership
+  userId    String
+  propertyId String
+  user      User     @relation(fields: [userId], references: [id])
+  property  Property @relation(fields: [propertyId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Booking {
+  id        String   @id @default(uuid())
+  startDate DateTime
+  endDate   DateTime
+  userId    String
+  propertyId String
+  user      User     @relation(fields: [userId], references: [id])
+  property  Property @relation(fields: [propertyId], references: [id])
+  status    String   @default("PENDING")
+}
+
+model SiteContent {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}
